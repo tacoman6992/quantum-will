@@ -9,33 +9,27 @@ This Worker keeps the Gemini provider key on Cloudflare. The GitHub Pages app se
 
 Do not commit either secret to GitHub, put them in `wrangler.toml`, or paste them into ChatGPT.
 
-## Deploy from the Cloudflare dashboard (iPhone-friendly)
+## One-time setup for automated deployment (recommended)
 
-1. Sign in to Cloudflare and open **Workers & Pages**.
-2. Create a Worker named **quantum-will-ai**.
-3. Open its editor and replace the starter code with the complete contents of `worker/src/index.js`; save and deploy.
-4. Open the Worker **Settings → Variables and Secrets**.
-5. Add two values as **Secret** (not plain text variables):
-   - Name `GEMINI_API_KEY`, value your Gemini API key.
-   - Name `APP_ACCESS_CODE`, value a long random password you create and share only with your wife.
-6. Deploy the updated Worker. Its URL will look like `https://quantum-will-ai.<your-subdomain>.workers.dev`.
-7. Open that URL plus `/health`. It should return JSON with `ok: true` and `configured: true`.
-8. In QUANTUM WILL → AI Guide, enter the Worker URL and the same app access code, then tap **Save connection**.
+I added a GitHub Actions workflow at `.github/workflows/deploy-worker.yml`. After the four repository secrets below are configured, future changes to `worker/**` automatically deploy the Worker.
 
-The Worker only accepts browser requests from `https://tacoman6992.github.io`. If the app moves to another domain, update `ALLOWED_ORIGIN` in the Worker before deploying.
+1. In Cloudflare, create an API token with **Workers Scripts: Edit** permission for your account. Copy it once.
+2. Find your Cloudflare Account ID in the Cloudflare dashboard.
+3. In GitHub, open this repository → **Settings → Secrets and variables → Actions → New repository secret**.
+4. Add these four repository secrets (values are entered directly into GitHub; never paste them into ChatGPT or commit them):
+   - `CLOUDFLARE_API_TOKEN`: the Cloudflare API token.
+   - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID.
+   - `GEMINI_API_KEY`: your Gemini API key.
+   - `APP_ACCESS_CODE`: a long random password you create and share only with your wife.
+5. Open the repository **Actions** tab, select **Deploy QUANTUM WILL private AI gateway**, and tap **Run workflow**.
+6. When the run succeeds, open `https://quantum-will-ai.<your-subdomain>.workers.dev/health`. It should report `ok: true` and `configured: true`.
+7. In QUANTUM WILL → AI Guide, enter the Worker URL and the same app access code, then tap **Save connection**.
 
-## Deploy with Wrangler (computer/terminal)
+This is the only account-authorization step I cannot perform from this chat. Once those four secrets exist, deployment and later Worker updates can run automatically.
 
-From the repository root:
+## Manual deployment alternative
 
-```sh
-npx wrangler login
-npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.toml
-npx wrangler secret put APP_ACCESS_CODE --config worker/wrangler.toml
-npx wrangler deploy --config worker/wrangler.toml
-```
-
-Wrangler prompts for each secret value. Never use `--var` for secrets.
+If you prefer not to use GitHub Actions, follow the Cloudflare dashboard steps below or deploy with Wrangler from a terminal. The GitHub Actions method above is easier to repeat.
 
 ## Security and cost notes
 
