@@ -17,7 +17,9 @@ const json = (data, status = 200, origin = ALLOWED_ORIGIN) => new Response(JSON.
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    if (origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed." }, 403, ALLOWED_ORIGIN);
+    const url = new URL(request.url);
+    if (origin && origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed." }, 403, ALLOWED_ORIGIN);
+    if (!origin && !(url.pathname === "/health" && request.method === "GET")) return json({ error: "Origin not allowed." }, 403, ALLOWED_ORIGIN);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
       "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -25,7 +27,6 @@ export default {
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
     }});
-    const url = new URL(request.url);
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "quantum-will-ai", configured: Boolean(env.GEMINI_API_KEY && env.APP_ACCESS_CODE) });
     }
