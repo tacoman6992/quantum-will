@@ -27,3 +27,10 @@ This app distinguishes quantum physics from spiritual metaphor. It does not clai
 
 ## Privacy
 Journal entries are stored in browser local storage on the device and browser where they are created. Export your data before clearing browser data.
+
+
+## Private AI gateway (optional)
+
+The AI Guide can use a private Cloudflare Worker so the Gemini API key stays server-side. The app continues to work with its offline starter guide if you do not configure the gateway.
+
+Follow [worker/README.md](worker/README.md) to create the Worker and add the two Cloudflare secrets. Never commit provider keys or app access codes to this repository. Cloudflare Workers Free has request limits; Gemini model quotas and possible charges are separate.
