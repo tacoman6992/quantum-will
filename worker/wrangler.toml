@@ -1,0 +1,9 @@
+name = "quantum-will-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-14"
+
+[observability]
+enabled = true
+
+[vars]
+# Provider model is selected in src/index.js. Never put API keys or access codes here.
